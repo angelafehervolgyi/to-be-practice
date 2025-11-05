@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>To be practice — A1 ESL game</title>
+  <style>
+    :root{
+      --bg1:#FFDAB9;
+      --bg2:#FFB347;
+      --card:#fff8ef;
+      --accent:#6b2dff;
+      --green:#2ecc71;
+      --red:#e74c3c;
+      --muted:#6b6b6b;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #fff7f0 0%, #FFEFD5 40%, #FFE4B5 100%);
+      color:#333;
+    }
+
+    /* autumn leaves background */
+    .leaves { position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none; }
+    .leaf { position:absolute; width:120px; height:120px; opacity:0.12; background-size:contain; animation: float linear infinite; }
+    .leaf.l1{ left:5%; top:10%; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><path fill="%23FF7F50" d="M60 6c8 8 16 12 28 18 18 8 28 24 20 42-4 10-14 20-28 26-12 5-22 8-40 6-10-1-22-6-30-12 0 0-6-20 12-38 18-18 30-42 38-48z"/></svg>'); animation-duration:20s;}
+    .leaf.l2{ right:8%; top:5%; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><path fill="%23D2691E" d="M60 4c12 10 26 12 38 22 14 12 18 30 6 44-8 10-22 16-36 18-14 2-30 0-46-6-8-3-20-14-18-26 2-12 18-22 30-34 12-12 18-30 22-38z"/></svg>'); animation-duration:26s; opacity:0.14;}
+    .leaf.l3{ left:18%; bottom:6%; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><path fill="%23FF8C00" d="M60 2c10 10 20 16 34 24 18 12 24 30 14 44-6 8-18 14-32 18-12 3-26 2-40-4-8-3-18-12-18-22S34 36 54 20C56 18 58 6 60 2z"/></svg>'); animation-duration:22s; opacity:0.11;}
+    .leaf.l4{ right:22%; bottom:12%; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><path fill="%23C55A11" d="M60 8c8 6 18 10 30 18 16 12 20 30 8 44-8 10-20 18-36 20-14 2-28-2-40-8-10-6-12-22 0-36 12-14 26-34 38-38z"/></svg>'); animation-duration:28s; opacity:0.13;}
+
+    @keyframes float{ 0%{ transform: translateY(0) rotate(0deg); } 50%{ transform: translateY(40px) rotate(45deg); } 100%{ transform: translateY(-10px) rotate(0deg); } }
+
+    .wrap{ position:relative; z-index:1; max-width:900px; margin:28px auto; padding:28px; }
+    .card{ background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,250,244,0.95)); border-radius:16px; box-shadow: 0 10px 30px rgba(40,20,0,0.08); padding:28px; display:grid; gap:18px; }
+
+    header{ display:flex; gap:12px; align-items:center; justify-content:space-between; }
+    .title{ display:flex; gap:12px; align-items:center; }
+    .logo{ width:64px; height:64px; border-radius:12px; background:linear-gradient(135deg, var(--accent), #ff6b6b); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px; box-shadow:0 6px 18px rgba(107,45,255,0.18); }
+    h1{ margin:0; font-size:20px; }
+    p.instructions{ margin:0; color:var(--muted); font-size:14px; }
+
+    .controls{ display:flex; gap:12px; align-items:center; }
+    .score{ background:linear-gradient(90deg,#fff,#fff8f0); padding:8px 12px; border-radius:999px; border:1px solid #ffe6cc; font-weight:700; color:var(--accent); display:flex; align-items:center; gap:8px; box-shadow:0 4px 10px rgba(0,0,0,0.03); }
+
+    main.game{ display:grid; gap:14px; align-items:start; }
+
+    .sentence-card{ background:var(--card); padding:20px; border-radius:12px; display:flex; gap:16px; align-items:center; justify-content:space-between; border:1px solid rgba(200,140,60,0.06); }
+    .sentence{ font-size:20px; font-weight:600; color:#3a2f2f; min-height:28px; }
+
+    .form-row{ display:flex; gap:10px; align-items:center; }
+    button{ padding:10px 14px; border-radius:10px; border:0; cursor:pointer; font-weight:700; color:white; background:var(--accent); box-shadow:0 6px 18px rgba(107,45,255,0.14); }
+    button.pass{ background:#6c757d; opacity:0.95; }
+    button.next{ background:#3498db; }
+    .feedback{ min-height:44px; font-weight:800; font-size:18px; display:flex; flex-direction:column; gap:6px; }
+    .feedback.good{ color:var(--green); }
+    .feedback.bad{ color:var(--red); }
+
+    .inline-blank{
+      display:inline-block;
+      min-width:60px;
+      width:auto;
+      font-size:20px;
+      font-weight:600;
+      text-align:center;
+      border:0;
+      border-bottom:2px dashed rgba(60,40,20,0.12);
+      background:transparent;
+      padding:2px 6px;
+      margin:0 6px;
+      color: #2b2b2b;
+      outline:none;
+    }
+    .inline-blank::placeholder{ color: rgba(0,0,0,0.15); }
+
+    .explanation{
+      font-size:13px;
+      color:var(--muted);
+      font-weight:600;
+    }
+
+    .footer{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; color:var(--muted); }
+    .small{ font-size:13px; }
+    .end-screen{ text-align:center; padding:24px; display:none; gap:12px; }
+    .end-screen.show{ display:flex; flex-direction:column; }
+    .big-score{ font-size:36px; font-weight:900; color:var(--accent); }
+
+    @media (max-width:600px){
+      .sentence{ font-size:18px; }
+      .logo{ width:52px; height:52px; font-size:16px; }
+      .inline-blank{ font-size:18px; min-width:48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="leaves" aria-hidden="true">
+    <div class="leaf l1"></div>
+    <div class="leaf l2"></div>
+    <div class="leaf l3"></div>
+    <div class="leaf l4"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="card" role="application" aria-label="To be practice game">
+      <header>
+        <div class="title">
+          <div class="logo">A1</div>
+          <div>
+            <h1>To be — Practice (A1)</h1>
+            <p class="instructions">Írd be a hiányzó 'am', 'is' vagy 'are' szót a vonal helyére. Hibás válasz vagy Pass esetén rövid magyarázat és a helyes megoldás látható, majd a következő mondat.</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="score" aria-live="polite">Score: <span id="score">0</span></div>
+          <div style="text-align:right" class="small">
+            <div id="progress" class="progress">Sentence 1 / 30</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="game" id="game">
+        <div class="sentence-card" id="card">
+          <div class="sentence" id="sentence" aria-live="polite">Loading...</div>
+
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button id="submitBtn" type="button">Submit</button>
+              <button id="passBtn" class="pass" type="button">Pass</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+
+        <div class="footer">
+          <div class="small">30 mondat — jó gyakorlást!</div>
+          <div>
+            <button id="restartBtn" class="next" style="display:none">Restart</button>
+          </div>
+        </div>
+
+        <div class="end-screen" id="endScreen" role="region" aria-live="polite">
+          <div class="big-score" id="finalScore">Final score: 0 / 30</div>
+          <div class="small">Szép munka! Próbáld újra, ha szeretnéd.</div>
+          <div>
+            <button id="restartBtn2" class="next">Play again</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // 30 A1 sentences mixing pronouns and singular/plural nouns
+    const sentences = [
+      {text: "The boy ___ in the garden.", answer: "is"},
+      {text: "The dogs ___ loud.", answer: "are"},
+      {text: "My mother ___ at work.", answer: "is"},
+      {text: "The children ___ happy.", answer: "are"},
+      {text: "A cat ___ on the roof.", answer: "is"},
+      {text: "The books ___ on the table.", answer: "are"},
+      {text: "The teacher ___ in the classroom.", answer: "is"},
+      {text: "The students ___ ready.", answer: "are"},
+      {text: "This car ___ new.", answer: "is"},
+      {text: "These cars ___ old.", answer: "are"},
+      {text: "The apple ___ red.", answer: "is"},
+      {text: "The apples ___ sweet.", answer: "are"},
+      {text: "My friend ___ from Spain.", answer: "is"},
+      {text: "My friends ___ from Spain.", answer: "are"},
+      {text: "The baby ___ sleepy.", answer: "is"},
+      {text: "The babies ___ quiet.", answer: "are"},
+      {text: "The house ___ big.", answer: "is"},
+      {text: "The houses ___ near the school.", answer: "are"},
+      {text: "The flower ___ beautiful.", answer: "is"},
+      {text: "The flowers ___ yellow.", answer: "are"},
+      {text: "A dog ___ my pet.", answer: "is"},
+      {text: "Dogs ___ friendly.", answer: "are"},
+      {text: "The computer ___ on the desk.", answer: "is"},
+      {text: "The computers ___ new.", answer: "are"},
+      {text: "The man ___ a driver.", answer: "is"},
+      {text: "The women ___ at home.", answer: "are"},
+      {text: "The phone ___ on the chair.", answer: "is"},
+      {text: "The phones ___ on the table.", answer: "are"},
+      {text: "I ___ here.", answer: "am"},
+      {text: "You ___ welcome.", answer: "are"}
+    ];
+
+    // Elements
+    const sentenceEl = document.getElementById('sentence');
+    const scoreEl = document.getElementById('score');
+    const progressEl = document.getElementById('progress');
+    const feedbackEl = document.getElementById('feedback');
+    const submitBtn = document.getElementById('submitBtn');
+    const passBtn = document.getElementById('passBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const restartBtn2 = document.getElementById('restartBtn2');
+    const endScreen = document.getElementById('endScreen');
+    const finalScore = document.getElementById('finalScore');
+
+    let index = 0;
+    let score = 0;
+    let locked = false;
+    let currentBefore = '';
+    let currentAfter = '';
+    let currentAnswer = '';
+    let inlineInput = null;
+
+    function normalizeAnswer(s){
+      if(!s) return '';
+      return s.trim().toLowerCase();
+    }
+
+    const irregularPlurals = ['children','people','men','women','mice','geese','teeth','feet','oxen','dice','data'];
+
+    function guessNumberExplanation(){
+      // Determine subject and guess singular/plural for nouns; handle pronouns first
+      const before = currentBefore.trim();
+      if(!before) return "Magyarázat: Használd az 'am', 'is' vagy 'are' szabályait.";
+      const tokens = before.split(/\s+/).filter(Boolean);
+      const first = tokens[0] ? tokens[0].toLowerCase().replace(/[^a-z]/g,'') : '';
+      // pronoun rules
+      if(['i','you','he','she','it','we','they'].includes(first)){
+        switch(first){
+          case 'i': return "Magyarázat: 'I' után 'am' áll.";
+          case 'you': return "Magyarázat: 'You' után 'are' áll.";
+          case 'he':
+          case 'she':
+          case 'it':
+            return "Magyarázat: 'He/She/It' után 'is' áll.";
+          case 'we':
+          case 'they':
+            return "Magyarázat: 'We/They' után 'are' áll.";
+        }
+      }
+      // otherwise try to detect the subject's last word before blank
+      const last = tokens[tokens.length - 1].toLowerCase().replace(/[^a-z]/g,'');
+      if(!last) return "Magyarázat: He/She/It → 'is', I → 'am', You/We/They → 'are'.";
+      if(irregularPlurals.includes(last)) {
+        return "Magyarázat: Többes számú főnév → 'are'.";
+      }
+      // simple heuristic: words ending with 's' often plural (note: not perfect, but OK for A1)
+      if(last.endsWith('s')) {
+        return "Magyarázat: Többes számú főnév után 'are' áll.";
+      }
+      // words ending 'ies' like 'babies' already caught by 's' rule; singular exceptions such as 'bus' may be wrong,
+      // but for simple practice this heuristic is acceptable.
+      return "Magyarázat: Egyes számú főnév után 'is' áll.";
+    }
+
+    function getShortExplanation(){
+      return guessNumberExplanation();
+    }
+
+    function renderSentence(){
+      const current = sentences[index];
+      if(!current) { sentenceEl.textContent = ''; return; }
+      // split at "___"
+      const parts = current.text.split('___');
+      currentBefore = parts[0] || '';
+      currentAfter = parts[1] || '';
+      currentAnswer = current.answer.toLowerCase();
+      // create inline input element with empty background and no prefilled text
+      sentenceEl.innerHTML = '';
+      const beforeSpan = document.createElement('span');
+      beforeSpan.textContent = currentBefore;
+      const afterSpan = document.createElement('span');
+      afterSpan.textContent = currentAfter;
+
+      inlineInput = document.createElement('input');
+      inlineInput.type = 'text';
+      inlineInput.className = 'inline-blank';
+      inlineInput.placeholder = '';
+      inlineInput.autocomplete = 'off';
+      inlineInput.setAttribute('aria-label', "Type am, is or are");
+      inlineInput.value = ''; // ensure empty
+      // add key handling
+      inlineInput.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          submitBtn.click();
+        }
+      });
+
+      sentenceEl.appendChild(beforeSpan);
+      sentenceEl.appendChild(inlineInput);
+      sentenceEl.appendChild(afterSpan);
+      inlineInput.focus();
+    }
+
+    function updateUI(){
+      progressEl.textContent = `Sentence ${Math.min(index+1, sentences.length)} / ${sentences.length}`;
+      scoreEl.textContent = String(score);
+      feedbackEl.textContent = '';
+      renderSentence();
+      // ensure submit/pass enabled
+      submitBtn.disabled = false;
+      passBtn.disabled = false;
+    }
+
+    function showFeedback(ok, includeExplanation){
+      if(ok){
+        feedbackEl.className = 'feedback good';
+        feedbackEl.innerHTML = '<div>Excellent!</div>';
+      } else {
+        feedbackEl.className = 'feedback bad';
+        const expl = includeExplanation ? `<div class="explanation">${getShortExplanation()}</div>` : '';
+        feedbackEl.innerHTML = `<div>Try again!</div>${expl}`;
+      }
+    }
+
+    function revealAnswerAndAdvance(revealed){
+      // show the sentence with revealed answer, disable controls, then advance
+      sentenceEl.innerHTML = '';
+      const beforeSpan = document.createElement('span');
+      beforeSpan.textContent = currentBefore;
+      const answerStrong = document.createElement('strong');
+      answerStrong.textContent = ' ' + revealed + ' ';
+      answerStrong.style.color = '#222';
+      const afterSpan = document.createElement('span');
+      afterSpan.textContent = currentAfter;
+
+      sentenceEl.appendChild(beforeSpan);
+      sentenceEl.appendChild(answerStrong);
+      sentenceEl.appendChild(afterSpan);
+
+      submitBtn.disabled = true;
+      passBtn.disabled = true;
+      if(inlineInput){ inlineInput.disabled = true; }
+
+      setTimeout(() => {
+        index++;
+        if(index >= sentences.length){
+          finishGame();
+        } else {
+          locked = false;
+          updateUI();
+        }
+      }, 900);
+    }
+
+    function finishGame(){
+      // hide main controls and show end screen
+      document.getElementById('game').querySelectorAll('.sentence-card, .footer, #feedback').forEach(el=>{
+        el.style.display = 'none';
+      });
+      endScreen.classList.add('show');
+      finalScore.textContent = `Final score: ${score} / ${sentences.length}`;
+      restartBtn.style.display = 'inline-block';
+      restartBtn2.style.display = 'inline-block';
+    }
+
+    submitBtn.addEventListener('click', () => {
+      if(locked) return;
+      if(!inlineInput) return;
+      const answer = normalizeAnswer(inlineInput.value);
+      locked = true;
+      if(answer === currentAnswer){
+        score++;
+        showFeedback(true, false);
+        scoreEl.textContent = score;
+        // reveal correct and advance
+        revealAnswerAndAdvance(currentAnswer);
+      } else {
+        // wrong answer => show feedback (with short explanation) and advance to next sentence (no score increase)
+        showFeedback(false, true);
+        revealAnswerAndAdvance(currentAnswer);
+      }
+    });
+
+    passBtn.addEventListener('click', () => {
+      if(locked) return;
+      locked = true;
+      showFeedback(false, true);
+      revealAnswerAndAdvance(currentAnswer);
+    });
+
+    restartBtn.addEventListener('click', () => {
+      index = 0;
+      score = 0;
+      document.getElementById('game').querySelectorAll('.sentence-card, .footer, #feedback').forEach(el=>{
+        el.style.display = '';
+      });
+      endScreen.classList.remove('show');
+      restartBtn.style.display = 'none';
+      restartBtn2.style.display = 'none';
+      updateUI();
+    });
+    restartBtn2.addEventListener('click', () => restartBtn.click());
+
+    // initialize
+    updateUI();
+
+    // hide restart initially
+    restartBtn.style.display = 'none';
+    restartBtn2.style.display = 'none';
+
+    // little leaf layout tweak
+    document.querySelectorAll('.leaf').forEach((el,i)=>{
+      el.style.top = (5 + i*18) + '%';
+      el.style.left = (5 + i*22) + '%';
+      el.style.animationDuration = (18 + i*6) + 's';
+    });
+  </script>
+</body>
+</html>
